@@ -1,0 +1,23 @@
+name: titanic-svm-mlproject
+
+conda_env: conda.yaml
+
+entry_points:
+  main:
+    parameters:
+      train_path:
+        type: str
+        default: titanic_preprocessing_train.csv
+      test_path:
+        type: str
+        default: titanic_preprocessing_test.csv
+      C:
+        type: float
+        default: 1.0
+      kernel:
+        type: str
+        default: rbf
+      gamma:
+        type: str
+        default: scale
+    command: "python modelling.py --train_path {train_path} --test_path {test_path} --C {C} --kernel {kernel} --gamma {gamma}"

@@ -1,0 +1,53 @@
+name: CI - Titanic SVM Training
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  training:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.7'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install mlflow==2.19.0 scikit-learn==1.5.2 pandas==2.2.3 \
+                      numpy==1.26.4 matplotlib==3.9.2 seaborn==0.13.2
+
+      - name: Run MLflow Project
+        working-directory: MLProject
+        run: |
+          mlflow run . \
+            --env-manager=local \
+            -P train_path=titanic_preprocessing_train.csv \
+            -P test_path=titanic_preprocessing_test.csv \
+            -P C=1.0 \
+            -P kernel=rbf \
+            -P gamma=scale
+
+      - name: Upload MLflow Artifacts to GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-artifacts-${{ github.run_number }}
+          path: |
+            mlruns/
+            MLProject/mlruns/
+          retention-days: 30
+
+      - name: Summary Training
+        run: |
+          echo "## Training Selesai" >> $GITHUB_STEP_SUMMARY
+          echo "- Model: SVM (Support Vector Machine)" >> $GITHUB_STEP_SUMMARY
+          echo "- Dataset: Titanic Classification" >> $GITHUB_STEP_SUMMARY
+          echo "- Run Number: ${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
